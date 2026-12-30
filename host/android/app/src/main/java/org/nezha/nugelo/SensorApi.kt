@@ -76,6 +76,5 @@ class SensorApi(
             else -> null
         }
 
-    private fun error(message: String): String =
-        JSONObject().put("ok", false).put("error", message).toString()
+    private fun error(message: String): String = JSONObject().put("ok", false).put("error", message).toString()
 }

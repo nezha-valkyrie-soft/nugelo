@@ -77,7 +77,8 @@ object ViewFactory {
         val src = props.string("src")
         if (src.isNotEmpty()) {
             val id =
-                activity.resources.getIdentifier(src, "drawable", "android")
+                activity.resources
+                    .getIdentifier(src, "drawable", "android")
                     .takeIf { it != 0 }
                     ?: activity.resources.getIdentifier(src, "drawable", activity.packageName)
             if (id != 0) view.setImageResource(id)

@@ -123,8 +123,11 @@ class NativeApi(
     private fun clipboardGet(): String {
         val manager = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val text =
-            manager.primaryClip?.takeIf { it.itemCount > 0 }
-                ?.getItemAt(0)?.coerceToText(activity)?.toString() ?: ""
+            manager.primaryClip
+                ?.takeIf { it.itemCount > 0 }
+                ?.getItemAt(0)
+                ?.coerceToText(activity)
+                ?.toString() ?: ""
         return JSONObject().put("ok", true).put("text", text).toString()
     }
 
@@ -156,8 +159,7 @@ class NativeApi(
         return ok()
     }
 
-    private fun safeFile(name: String): File =
-        File(activity.filesDir, name.replace("/", "_").replace("..", "_"))
+    private fun safeFile(name: String): File = File(activity.filesDir, name.replace("/", "_").replace("..", "_"))
 
     private fun fileWrite(args: Props): String {
         safeFile(args.string("name")).writeText(args.string("text"))
@@ -216,8 +218,11 @@ class NativeApi(
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
                 else -> "other"
             }
-        return JSONObject().put("ok", true).put("type", type)
-            .put("online", caps != null).toString()
+        return JSONObject()
+            .put("ok", true)
+            .put("type", type)
+            .put("online", caps != null)
+            .toString()
     }
 
     private fun notification(args: Props): String {
@@ -353,18 +358,19 @@ class NativeApi(
     private fun contacts(args: Props): String {
         val limit = args.int("limit", 20)
         val names = mutableListOf<String>()
-        activity.contentResolver.query(
-            ContactsContract.Contacts.CONTENT_URI,
-            arrayOf(ContactsContract.Contacts.DISPLAY_NAME),
-            null,
-            null,
-            null,
-        )?.use { cursor ->
-            val index = cursor.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME)
-            while (cursor.moveToNext() && names.size < limit) {
-                names.add(cursor.getString(index) ?: "")
+        activity.contentResolver
+            .query(
+                ContactsContract.Contacts.CONTENT_URI,
+                arrayOf(ContactsContract.Contacts.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                val index = cursor.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME)
+                while (cursor.moveToNext() && names.size < limit) {
+                    names.add(cursor.getString(index) ?: "")
+                }
             }
-        }
         return JSONObject().put("ok", true).put("names", names.joinToString(",")).toString()
     }
 
@@ -393,8 +399,7 @@ class NativeApi(
 
     private fun ok(): String = JSONObject().put("ok", true).toString()
 
-    private fun error(message: String): String =
-        JSONObject().put("ok", false).put("error", message).toString()
+    private fun error(message: String): String = JSONObject().put("ok", false).put("error", message).toString()
 
     companion object {
         private const val REQUEST_PICK = 7001
