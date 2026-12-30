@@ -12,11 +12,13 @@ android {
         applicationId = "org.nezha.nugelo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
-        // Universal: 32-bit phones (armeabi-v7a) + 64-bit (arm64-v8a)
+        versionCode = 5
+        versionName = "0.4.1"
+        // Universal: 32-bit phones (armeabi-v7a) + 64-bit (arm64-v8a).
+        // x86_64 is allowed for the CI emulator build; the release
+        // build only compiles the two ARM ABIs, so it ships without it.
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
         }
     }
 
