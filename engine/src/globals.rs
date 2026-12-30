@@ -40,7 +40,9 @@ pub fn install(ctx: &Ctx<'_>, host: Arc<Host>) -> Result<()> {
     let console = Object::new(ctx.clone())?;
     console.set(
         "log",
-        Function::new(ctx.clone(), move |msg: String| host.call_string("log", &msg))?,
+        Function::new(ctx.clone(), move |msg: String| {
+            host.call_string("log", &msg)
+        })?,
     )?;
     ctx.globals().set("console", console)?;
 
