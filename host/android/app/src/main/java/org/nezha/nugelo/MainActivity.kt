@@ -21,13 +21,14 @@ class MainActivity : Activity() {
             Toast.makeText(this, result, Toast.LENGTH_LONG).show()
         }
         if (BuildConfig.DEBUG) {
-            devClient = DevClient { bundle ->
-                runOnUiThread {
-                    val reload = NugeloEngine.eval(host, bundle)
-                    val message = if (reload == "ok") "Hot reload" else reload
-                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            devClient =
+                DevClient { bundle ->
+                    runOnUiThread {
+                        val reload = NugeloEngine.eval(host, bundle)
+                        val message = if (reload == "ok") "Hot reload" else reload
+                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                    }
                 }
-            }
             devClient?.start()
         }
     }

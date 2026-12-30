@@ -43,7 +43,7 @@ class DevClient(
                     "GET / HTTP/1.1\r\nHost: $HOST:$PORT\r\nUpgrade: websocket\r\n" +
                         "Connection: Upgrade\r\nSec-WebSocket-Key: $key\r\n" +
                         "Sec-WebSocket-Version: 13\r\n\r\n"
-                    ).toByteArray(),
+                ).toByteArray(),
             )
             readHeaders(input)
             Log.i("NugeloDev", "connected to dev server")

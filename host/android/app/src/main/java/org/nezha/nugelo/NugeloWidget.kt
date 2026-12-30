@@ -30,7 +30,8 @@ class NugeloWidget : AppWidgetProvider() {
             text: String,
             button: String,
         ) {
-            context.getSharedPreferences("nugelo_widget", Context.MODE_PRIVATE)
+            context
+                .getSharedPreferences("nugelo_widget", Context.MODE_PRIVATE)
                 .edit()
                 .putString("title", title)
                 .putString("text", text)
@@ -50,12 +51,13 @@ class NugeloWidget : AppWidgetProvider() {
             remote.setTextViewText(R.id.widget_button, button)
             remote.setViewVisibility(R.id.widget_button, if (button.isEmpty()) View.GONE else View.VISIBLE)
             val intent = Intent(context, MainActivity::class.java)
-            val pending = PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
+            val pending =
+                PendingIntent.getActivity(
+                    context,
+                    0,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
             remote.setOnClickPendingIntent(R.id.widget_button, pending)
             remote.setOnClickPendingIntent(R.id.widget_root, pending)
             return remote
