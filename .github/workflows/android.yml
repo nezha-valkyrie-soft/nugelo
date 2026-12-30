@@ -39,8 +39,11 @@ jobs:
         with:
           targets: armv7-linux-androideabi,aarch64-linux-android
 
-      - name: Install cargo-ndk
-        run: cargo install cargo-ndk --locked
+      - name: Install cargo-ndk + libclang (bindgen rquickjs-sys)
+        run: |
+          cargo install cargo-ndk --locked
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev
 
       - name: Build engine Rust + QuickJS (universal)
         working-directory: engine

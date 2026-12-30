@@ -11,7 +11,9 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 jni = "0.21"
-rquickjs = "0.8"
+# bindgen: rquickjs-sys tidak menyediakan bindings siap pakai untuk
+# armv7-linux-androideabi, jadi bindings digenerate saat build.
+rquickjs = { version = "0.8", features = ["bindgen"] }
 
 [profile.release]
 opt-level = "z"
