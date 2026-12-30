@@ -1,5 +1,8 @@
 # Nugelo
 
+Project open source dari organisasi **Nezha Valkyrie Soft**
+([github.com/nezha-valkyrie-soft](https://github.com/nezha-valkyrie-soft)).
+
 Framework pembuat aplikasi **native** pakai JavaScript — serupa NativeScript,
 tapi bener-bener native: UI-nya komponen native asli Android/iOS, **bukan WebView**.
 
