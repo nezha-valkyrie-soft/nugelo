@@ -1,0 +1,23 @@
+# Rust
+target/
+Cargo.lock
+
+# Node / JS tooling
+node_modules/
+dist/
+
+# Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# iOS
+Pods/
+DerivedData/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
