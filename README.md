@@ -7,13 +7,17 @@ A framework for building **native** apps with JavaScript — similar to
 NativeScript, but truly native: the UI is real native Android/iOS
 components, **not a WebView**.
 
-> Status: step 1 spike — the Rust + QuickJS engine already runs JS that
-> creates a native Label + Button and an `android.widget.Toast` through
-> the JNI bridge (Kotlin Android host in `host/android`). Not a full
-> framework yet: JSX/state/router/CLI come next; see the
-> [roadmap](docs/roadmap.md). CI builds a universal APK
-> (`armeabi-v7a` + `arm64-v8a`) and publishes it in the `spike-v0.1.0`
-> release.
+> Status: step 2 core components — JS builds Page, Stack, Grid, Scroll,
+> Absolute, SafeArea, Label, Button, TextField, Switch, Image, Card,
+> Divider, Progress, Spinner and Toast as real native Android views,
+> with wrapped native APIs (sensors, GPS, camera, gallery, storage,
+> files, notifications, vibrate, clipboard, share, permissions,
+> network, bluetooth, NFC, biometric, audio, battery, contacts).
+> Not a full framework yet: JSX/state/router/CLI come next; see the
+> [roadmap](docs/roadmap.md), [components](docs/components.md) and
+> [native API](docs/native-api.md). CI builds a universal APK
+> (`armeabi-v7a` + `arm64-v8a`) and publishes it in the
+> `components-v0.2.0` release.
 
 ## Concept
 
@@ -123,7 +127,7 @@ docs/       concept, architecture, roadmap
 ## Roadmap
 
 1. JS runtime + bridge
-2. Core components: Label, Button, Stack, Grid, Scroll, Image, Input
+2. Core components + native APIs (done in v0.2.0, device proof pending)
 3. Reactive state + JSX compiler
 4. CLI + template
 5. Hot reload

@@ -1,25 +1,27 @@
-//! Nugelo engine spike (step 1): QuickJS runtime + native host bridge.
+//! Nugelo engine: QuickJS runtime + native host bridge.
 //!
-//! JS running in QuickJS calls the Android host (Kotlin) through the
-//! global `nugelo` object:
+//! Step 2 adds core components. JS builds a tree with component
+//! functions and renders it to real native views:
 //!
 //! ```js
-//! nugelo.label("Hello from JS")         // native TextView
-//! nugelo.button("Tap", () => { ... })   // native Button + JS callback
-//! nugelo.toast("Hello")                 // native android.widget.Toast
-//! console.log("...")                    // Logcat
+//! var title = Label({ text: "Hello", style: { fontSize: 24 } });
+//! render(Page({}, Stack({ padding: 16, gap: 12 },
+//!   title,
+//!   Button({ text: "Tap", onTap: function () { title.setText("Tapped"); } })
+//! )));
 //! ```
 //!
-//! Every call crosses JNI to `org.nezha.nugelo.HostBridge` on the
-//! Kotlin side, which creates real native views. Not a WebView.
+//! Components: Page, Stack, Grid, Scroll, Absolute, SafeArea, Label,
+//! Button, TextField, Switch, Image, Card, Divider, Progress, Spinner,
+//! Toast. Every view is a real native Android view. Not a WebView.
 //!
-//! Spike limits: one runtime, main (UI) thread only, no JSX/state/
-//! router yet — those are the next roadmap steps.
+//! Limits: one runtime, main (UI) thread only, no JSX/state/router
+//! yet — those are the next roadmap steps.
 //!
 //! Module structure (small, one responsibility per file):
 //! - [`host`] — handle to the native host over JNI
 //! - [`callbacks`] — event callback registry (unit-tested)
-//! - [`globals`] — JS globals `nugelo`/`console`
+//! - [`globals`] — JS globals `nugelo`/`console` + component runtime
 //! - [`engine`] — QuickJS runtime + eval/dispatch
 //! - [`jni_api`] — JNI surface for the Kotlin host
 

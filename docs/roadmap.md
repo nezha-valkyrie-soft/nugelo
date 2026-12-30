@@ -1,7 +1,7 @@
 # Nugelo roadmap
 
-Status: step 1 spike written (Rust + QuickJS engine + Kotlin host, CI
-builds a universal APK). Physical-device verification comes next.
+Status: step 2 core components + wrapped native APIs written (v0.2.0).
+Physical-device verification comes next.
 
 ## Step 1 — JS runtime + bridge
 
@@ -13,13 +13,23 @@ builds a universal APK). Physical-device verification comes next.
   native Label and Button.
 - Target: runs on `armeabi-v7a` + `arm64-v8a`, 3–5 MB empty APK.
 
-## Step 2 — Core components
+## Step 2 — Core components + native APIs (v0.2.0)
 
-- `Label`, `Button`, `Stack`, `Grid`, `Scroll`, `Image`, `Input`.
-- Each component is a real native view (TextView, Button, LinearLayout,
-  and so on).
-- Core props + events (`onTap`, `onChange`).
-- Inline style objects + CSS classes translated to native properties.
+- Done: `Page`, `Stack`, `Grid`, `Scroll`, `Absolute`, `SafeArea`,
+  `Label`, `Button`, `TextField`, `Switch`, `Image`, `Card`, `Divider`,
+  `Progress`, `Spinner`, `Toast` — each a real native view, with props,
+  events (`onTap`, `onChange`) and inline style objects. See
+  [components.md](components.md).
+- Done (wrapped native APIs): sensors (full SensorManager list), GPS
+  last location, camera, gallery, files, storage, notifications,
+  vibrate, clipboard, share, permissions, network, bluetooth, NFC,
+  biometric availability, audio beep, battery, contacts, device info,
+  plus an `android.*` static-method reflection escape hatch. See
+  [native-api.md](native-api.md) for what is implemented vs planned.
+- Later: remaining components (RichText, TextArea, Checkbox, Radio,
+  Slider, Picker, DatePicker, Icon, Badge, Avatar, List, GridList,
+  Tabs, BottomNav, Header, Sheet, Dialog, Menu, Video, Audio, Map,
+  WebView, Canvas), CSS classes, full `android.*` object graph.
 
 ## Step 3 — Reactive state + JSX compiler
 

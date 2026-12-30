@@ -44,7 +44,7 @@ pub fn ensure(host: Arc<Host>) -> Result<(), String> {
 /// Run a JS script; return "ok" or an error message.
 pub fn eval(script: &str) -> Result<String, String> {
     // Clone the context and drop the borrow: JS closures
-    // (nugelo.button) borrow ENGINE again while the script runs.
+    // (nugelo._on) borrow ENGINE again while the script runs.
     let context = ENGINE.with(|cell| cell.borrow().as_ref().map(|e| e.context.clone()));
     let context = context.ok_or("engine not ready")?;
     context.with(|ctx| {
@@ -54,8 +54,8 @@ pub fn eval(script: &str) -> Result<String, String> {
     })
 }
 
-/// Register a Button click callback; return its id for the host.
-pub fn register_button_callback(cb: Function<'_>) -> Option<i32> {
+/// Register an event callback; return its id for the host.
+pub fn register_callback(cb: Function<'_>) -> Option<i32> {
     let ctx = cb.ctx().clone();
     ENGINE.with(|cell| {
         let mut slot = cell.borrow_mut();
@@ -64,8 +64,8 @@ pub fn register_button_callback(cb: Function<'_>) -> Option<i32> {
     })
 }
 
-/// Native Button click -> call the JS callback with this id.
-pub fn dispatch(id: i32) {
+/// Native event -> call the JS callback with this id and payload.
+pub fn dispatch(id: i32, payload: &str) {
     let found = ENGINE.with(|cell| {
         cell.borrow().as_ref().and_then(|engine| {
             engine
@@ -77,7 +77,7 @@ pub fn dispatch(id: i32) {
     if let Some((context, cb)) = found {
         context.with(|ctx| {
             if let Ok(func) = cb.restore(&ctx) {
-                let _ = func.call::<_, ()>(());
+                let _ = func.call::<_, ()>((payload.to_string(),));
             }
         });
     }

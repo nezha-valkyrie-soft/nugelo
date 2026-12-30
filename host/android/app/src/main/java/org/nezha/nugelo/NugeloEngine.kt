@@ -12,6 +12,9 @@ object NugeloEngine {
         script: String,
     ): String
 
-    /** Native Button click -> JS callback with this id. */
-    external fun dispatch(id: Int)
+    /** Native event -> JS callback with this id and string payload. */
+    external fun dispatch(
+        id: Int,
+        payload: String,
+    )
 }

@@ -29,12 +29,17 @@ pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_eval<'local>(
     env.new_string(text).expect("new_string")
 }
 
-/// `NugeloEngine.dispatch(id)` — native Button click to JS callback.
+/// `NugeloEngine.dispatch(id, payload)` — native event to JS callback.
 #[no_mangle]
-pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_dispatch(
-    _env: JNIEnv<'_>,
-    _class: JClass<'_>,
+pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_dispatch<'local>(
+    mut env: JNIEnv<'local>,
+    _class: JClass<'local>,
     id: jint,
+    payload: JString<'local>,
 ) {
-    engine::dispatch(id);
+    let payload: String = env
+        .get_string(&payload)
+        .map(|value| value.into())
+        .unwrap_or_default();
+    engine::dispatch(id, &payload);
 }

@@ -9,11 +9,11 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "org.nezha.nugelo.spike"
+        applicationId = "org.nezha.nugelo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-spike"
+        versionCode = 2
+        versionName = "0.2.0"
         // Universal: 32-bit phones (armeabi-v7a) + 64-bit (arm64-v8a)
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -56,6 +56,6 @@ tasks.withType<com.android.build.gradle.tasks.PackageAndroidArtifact> {
 android.applicationVariants.all {
     outputs.all {
         (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)
-            .outputFileName = "nugelo-spike.apk"
+            .outputFileName = "nugelo-components.apk"
     }
 }
