@@ -56,10 +56,11 @@ pub fn eval(script: &str) -> Result<String, String> {
 
 /// Daftarkan callback klik Button; kembalikan id untuk host native.
 pub fn register_button_callback(cb: Function<'_>) -> Option<i32> {
+    let ctx = cb.ctx().clone();
     ENGINE.with(|cell| {
         let mut slot = cell.borrow_mut();
         slot.as_mut()
-            .map(|engine| engine.callbacks.register(Persistent::save(cb.ctx(), cb)))
+            .map(|engine| engine.callbacks.register(Persistent::save(&ctx, cb)))
     })
 }
 
