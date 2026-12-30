@@ -192,11 +192,15 @@ jobs:
           script: |
             adb install -r host/android/app/build/outputs/apk/debug/nugelo.apk
             adb shell am start -n org.nezha.nugelo/.MainActivity
-            sleep 8
+            sleep 10
             adb exec-out screencap -p > emulator-home.png
-            adb shell uiautomator dump /sdcard/window_dump.xml
-            adb pull /sdcard/window_dump.xml emulator-window.xml
-            adb logcat -d > emulator-logcat.txt
+            adb shell uiautomator dump /sdcard/window_dump.xml || true
+            adb pull /sdcard/window_dump.xml emulator-window.xml || true
+            adb logcat -d > emulator-logcat.txt || true
+            echo "== pid =="; adb shell pidof org.nezha.nugelo || echo "NOT RUNNING"
+            echo "== window dump =="; cat emulator-window.xml || true
+            echo "== logcat Nugelo/AndroidRuntime =="
+            grep -E "Nugelo|AndroidRuntime|FATAL" emulator-logcat.txt | tail -60 || true
             grep -q "Tap me" emulator-window.xml
             grep -q "Nugelo" emulator-window.xml
             ! grep -q "Nugelo error" emulator-window.xml
