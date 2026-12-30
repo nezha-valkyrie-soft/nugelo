@@ -6,17 +6,17 @@ import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.FrameLayout
-import android.widget.GridLayout
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.AdapterView
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.GridLayout
 import android.widget.GridView
+import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.RadioButton
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.Switch
@@ -149,17 +149,18 @@ class HostBridge(
             event == "change" && view.tag == "DatePicker" && view is Button ->
                 view.setOnClickListener {
                     val now = java.util.Calendar.getInstance()
-                    android.app.DatePickerDialog(
-                        activity,
-                        { _, year, month, day ->
-                            val value = "%04d-%02d-%02d".format(year, month + 1, day)
-                            view.text = value
-                            NugeloEngine.dispatch(callbackId, value)
-                        },
-                        now.get(java.util.Calendar.YEAR),
-                        now.get(java.util.Calendar.MONTH),
-                        now.get(java.util.Calendar.DAY_OF_MONTH),
-                    ).show()
+                    android.app
+                        .DatePickerDialog(
+                            activity,
+                            { _, year, month, day ->
+                                val value = "%04d-%02d-%02d".format(year, month + 1, day)
+                                view.text = value
+                                NugeloEngine.dispatch(callbackId, value)
+                            },
+                            now.get(java.util.Calendar.YEAR),
+                            now.get(java.util.Calendar.MONTH),
+                            now.get(java.util.Calendar.DAY_OF_MONTH),
+                        ).show()
                 }
             event == "change" && view is CheckBox ->
                 view.setOnCheckedChangeListener { _, checked ->
