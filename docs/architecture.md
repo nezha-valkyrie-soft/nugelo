@@ -1,53 +1,55 @@
-# Arsitektur Nugelo
+# Nugelo architecture
 
-## Gambaran
+## Overview
 
 ```
 ┌────────────────────────────────────────────┐
-│  Kode app (JS/JSX)                          │
-│  komponen · state · router · styling        │
+│  App code (JS/JSX)                          │
+│  components · state · router · styling      │
 ├────────────────────────────────────────────┤
-│  Runtime JS (QuickJS)                       │
-│  menjalankan JS, state reaktif, JSX hasil   │
-│  compile                                    │
+│  JS runtime (QuickJS)                       │
+│  runs JS, reactive state, compiled JSX      │
 ├────────────────────────────────────────────┤
 │  Bridge (Rust)                              │
-│  objek JS ↔ objek native, callback,         │
+│  JS objects ↔ native objects, callbacks,    │
 │  lifetime/GC                                │
 ├────────────────────────────────────────────┤
-│  Host native tipis                          │
-│  Android: Kotlin · iOS: Swift (menyusul)    │
-│  view native asli: TextView, Button,        │
-│  LinearLayout, SensorManager, Toast, dst    │
+│  Thin native host                           │
+│  Android: Kotlin · iOS: Swift (later)       │
+│  real native views: TextView, Button,       │
+│  LinearLayout, SensorManager, Toast, ...    │
 └────────────────────────────────────────────┘
 ```
 
-Tanpa WebView: `<Button>` di JSX benar-benar membuat tombol native asli.
+No WebView: `<Button>` in JSX really creates a native button.
 
-## Keputusan awal
+## Initial decisions
 
-| Hal | Pilihan | Alasan |
+| Area | Choice | Reason |
 |---|---|---|
-| Engine | Rust + QuickJS | kecil, cepat, jalan di 32-bit |
-| Host Android | Kotlin tipis | akses API Android langsung |
-| Host iOS | Swift, menyusul | fokus Android dulu |
-| Sintaks | JSX | familiar, mudah |
-| State | bawaan `state()`/`computed()` | ringan, tanpa React |
-| Router | file-based `pages/` + manual | otomatis dan manual dua-duanya |
-| Styling | style object + class CSS | CSS-like, nempel ke native |
-| Target APK kosong | 3–5 MB | jauh di bawah React Native |
+| Engine | Rust + QuickJS | small, fast, runs on 32-bit |
+| Android host | thin Kotlin | direct Android API access |
+| iOS host | Swift, later | Android first |
+| Syntax | JSX | familiar, easy |
+| State | built-in `state()`/`computed()` | lightweight, no React |
+| Router | file-based `pages/` + manual | both automatic and manual |
+| Styling | style objects + CSS classes | CSS-like, applied to native |
+| Empty APK target | 3–5 MB | far below React Native |
+| Naming | standard English everywhere | code, files, API, CLI, docs |
 
-## Akses native API
+## Native API access
 
-Dua jalur:
+Two paths:
 
-1. **Dibungkus rapi** — `import { toast, vibrate } from "nugelo"`,
+1. **Wrapped cleanly** — `import { toast, vibrate } from "nugelo"`,
    `import { accelerometer } from "nugelo/sensors"`.
-2. **Langsung** — `android.widget.Toast` dan API platform lain lewat bridge.
+2. **Direct** — `android.widget.Toast` and other platform APIs through
+   the bridge.
 
-## Yang belum diputuskan
+## Open decisions
 
-- Cara bridge memetakan API native (metadata hasil generate vs refleksi runtime).
-- Format bundle JS dan hot reload.
-- Format plugin native.
-- Dukungan TypeScript (target: bisa, lewat compiler yang sama).
+- How the bridge maps native APIs (generated metadata vs runtime
+  reflection).
+- JS bundle format and hot reload.
+- Native plugin format.
+- TypeScript support (target: yes, through the same compiler).

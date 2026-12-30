@@ -22,5 +22,5 @@ DerivedData/
 .vscode/
 .DS_Store
 
-# Hasil build engine (dibuat CI)
+# Engine build output (produced by CI)
 host/android/app/src/main/jniLibs/

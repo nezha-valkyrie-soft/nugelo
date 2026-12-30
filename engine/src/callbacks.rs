@@ -1,10 +1,11 @@
-//! Registry callback JS untuk event native (klik Button, dst).
+//! JS callback registry for native events (Button clicks, etc.).
 //!
-//! Dipisah dari runtime agar logika id bisa diuji tanpa QuickJS/Android.
+//! Kept separate from the runtime so id logic is testable without
+//! QuickJS/Android.
 
 use std::collections::HashMap;
 
-/// Menyimpan callback berdasarkan id yang dikirim ke host native.
+/// Stores callbacks by the id sent to the native host.
 pub struct CallbackRegistry<T> {
     callbacks: HashMap<i32, T>,
     next_id: i32,
@@ -24,7 +25,7 @@ impl<T> CallbackRegistry<T> {
         }
     }
 
-    /// Daftarkan callback, kembalikan id unik untuk host native.
+    /// Register a callback and return its unique id for the native host.
     pub fn register(&mut self, callback: T) -> i32 {
         let id = self.next_id;
         self.next_id += 1;
@@ -36,10 +37,12 @@ impl<T> CallbackRegistry<T> {
         self.callbacks.get(&id)
     }
 
+    #[cfg(test)]
     pub fn len(&self) -> usize {
         self.callbacks.len()
     }
 
+    #[cfg(test)]
     pub fn is_empty(&self) -> bool {
         self.callbacks.is_empty()
     }

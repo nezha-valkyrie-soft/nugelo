@@ -1,91 +1,95 @@
 # Nugelo
 
-Project open source dari organisasi **Nezha Valkyrie Soft**
+An open source project by **Nezha Valkyrie Soft**
 ([github.com/nezha-valkyrie-soft](https://github.com/nezha-valkyrie-soft)).
 
-Framework pembuat aplikasi **native** pakai JavaScript — serupa NativeScript,
-tapi bener-bener native: UI-nya komponen native asli Android/iOS, **bukan WebView**.
+A framework for building **native** apps with JavaScript — similar to
+NativeScript, but truly native: the UI is real native Android/iOS
+components, **not a WebView**.
 
-> Status: spike langkah 1 — engine Rust + QuickJS sudah bisa menjalankan JS
-> yang membuat Label + Button native dan Toast `android.widget.Toast`
-> lewat bridge JNI (host Android Kotlin di `host/android`). Belum framework
-> penuh: JSX/state/router/CLI menyusul; lihat [roadmap](docs/roadmap.md).
-> APK spike universal (`armeabi-v7a` + `arm64-v8a`) dibangun CI dan
-> diterbitkan di release `spike-v0.1.0`.
+> Status: step 1 spike — the Rust + QuickJS engine already runs JS that
+> creates a native Label + Button and an `android.widget.Toast` through
+> the JNI bridge (Kotlin Android host in `host/android`). Not a full
+> framework yet: JSX/state/router/CLI come next; see the
+> [roadmap](docs/roadmap.md). CI builds a universal APK
+> (`armeabi-v7a` + `arm64-v8a`) and publishes it in the `spike-v0.1.0`
+> release.
 
-## Konsep
+## Concept
 
-- **Engine**: Rust + [QuickJS](https://bellard.org/quickjs/) — runtime JS kecil
-  yang ditanam di app, bridge menghubungkan objek JS ke API native.
-- **Host**: Android Kotlin tipis; iOS Swift menyusul.
-- **Target ukuran**: APK kosong 3–5 MB, jalan di HP 32-bit (`armeabi-v7a`).
-- **Sintaks**: JSX yang mudah, komponennya native asli.
-- **State management bawaan** sendiri (bukan React): `state()` / `computed()`.
-- **Router bawaan**: otomatis file-based dari folder `pages/` **dan** manual
-  `router.add(...)`; yang manual menang bila nama sama.
+- **Engine**: Rust + [QuickJS](https://bellard.org/quickjs/) — a small JS
+  runtime embedded in the app; the bridge connects JS objects to native
+  APIs.
+- **Host**: thin Kotlin on Android; Swift on iOS later.
+- **Size target**: 3–5 MB empty APK, runs on 32-bit phones
+  (`armeabi-v7a`).
+- **Syntax**: easy JSX, with truly native components.
+- **Built-in state management** (not React): `state()` / `computed()`.
+- **Built-in router**: automatic file-based routing from `pages/` **and**
+  manual `router.add(...)`; manual routes win on name conflicts.
 
-## Contoh
+## Example
 
 ```jsx
 import { state } from "nugelo"
 
 export default function App() {
-  const hitung = state(0)
+  const count = state(0)
   return (
     <Page>
       <Stack>
-        <Label text={hitung} />
-        <Button text="Tambah" onTap={() => hitung.value++} />
+        <Label text={count} />
+        <Button text="Increment" onTap={() => count.value++} />
       </Stack>
     </Page>
   )
 }
 ```
 
-Komponen yang membaca `hitung.value` otomatis update saat state berubah.
-Global state cukup ditaruh di satu file, semua halaman bisa pakai.
+Components that read `count.value` update automatically when the state
+changes. Global state can live in a single file shared by every page.
 
 ### Layout
 
-`Stack` (LinearLayout), `Grid`, `Scroll`, `Absolute` — di bawahnya tetap
-layout native asli.
+`Stack` (LinearLayout), `Grid`, `Scroll`, `Absolute` — native layouts
+underneath.
 
 ### Styling
 
-CSS-like, nempel ke komponen native:
+CSS-like, applied to native components:
 
 ```jsx
-<Label text="Halo" style={{ color: "#E8C476", fontSize: 24, fontWeight: "bold", margin: 16 }} />
-<Label text="Halo" class="judul" />
+<Label text="Hello" style={{ color: "#E8C476", fontSize: 24, fontWeight: "bold", margin: 16 }} />
+<Label text="Hello" class="title" />
 ```
 
 ```css
-.judul { color: gold; font-size: 24; }
+.title { color: gold; font-size: 24; }
 ```
 
-### Akses native API
+### Native API access
 
-Dibungkus rapi:
+Wrapped cleanly:
 
 ```js
 import { toast, vibrate } from "nugelo"
 import { accelerometer } from "nugelo/sensors"
 
-toast("Halo")
+toast("Hello")
 vibrate(200)
 accelerometer.onChange(({ x, y, z }) => console.log(x, y, z))
 ```
 
-Atau akses langsung API Android:
+Or direct Android API access:
 
 ```js
 const toast = android.widget.Toast
-toast.makeText(context, "Halo", toast.LENGTH_SHORT).show()
+toast.makeText(context, "Hello", toast.LENGTH_SHORT).show()
 ```
 
 ### Navigation / router
 
-Otomatis: file di folder `pages/` jadi halaman. Manual juga bisa:
+Automatic: files in `pages/` become pages. Manual routing also works:
 
 ```js
 import { navigate, router } from "nugelo/router"
@@ -105,27 +109,30 @@ nugelo add plugin-name
 nugelo doctor
 ```
 
-## Struktur repo
+## Repository structure
 
 ```
-engine/     inti Rust + QuickJS + bridge native
-cli/        perintah nugelo
-template/   template project hasil `nugelo new`
-examples/   contoh app
-docs/       konsep, arsitektur, roadmap
+engine/     Rust + QuickJS core and native bridge
+host/       native hosts (Android Kotlin; iOS Swift later)
+cli/        the nugelo command
+template/   project template created by `nugelo new`
+examples/   example apps
+docs/       concept, architecture, roadmap
 ```
 
 ## Roadmap
 
-1. Runtime JS + bridge
-2. Komponen dasar: Label, Button, Stack, Grid, Scroll, Image, Input
-3. State reaktif + JSX compiler
+1. JS runtime + bridge
+2. Core components: Label, Button, Stack, Grid, Scroll, Image, Input
+3. Reactive state + JSX compiler
 4. CLI + template
 5. Hot reload
-6. Plugin native
+6. Native plugins
 
-Detail: [docs/roadmap.md](docs/roadmap.md) · [docs/architecture.md](docs/architecture.md)
+Details: [docs/roadmap.md](docs/roadmap.md) ·
+[docs/architecture.md](docs/architecture.md) ·
+[CONTRIBUTING.md](CONTRIBUTING.md)
 
-## Lisensi
+## License
 
-MIT — lihat [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).

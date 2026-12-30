@@ -1,16 +1,17 @@
-// Spike langkah 1: JS jalan di QuickJS (Rust), UI-nya native asli.
-// Label dan Button di bawah dibuat dari JS lewat bridge, bukan WebView.
+// Step 1 spike: JS runs in QuickJS (Rust), the UI is truly native.
+// The Label and Button below are created from JS through the bridge,
+// not a WebView.
 
-let hitung = 0;
+let count = 0;
 
-console.log("Nugelo spike: main.js jalan");
-nugelo.label("Halo dari JS — Label native ini dibuat QuickJS");
-nugelo.toast("Nugelo: Toast native dari JS");
+console.log("Nugelo spike: main.js running");
+nugelo.label("Hello from JS — this native Label was created by QuickJS");
+nugelo.toast("Nugelo: native Toast from JS");
 
-nugelo.button("Tambah", function () {
-  hitung++;
-  nugelo.label("Diklik " + hitung + " kali (state di JS, view native)");
-  if (hitung === 5) {
-    nugelo.toast("Sudah 5 kali — callback JS dari Button native jalan");
+nugelo.button("Increment", function () {
+  count++;
+  nugelo.label("Clicked " + count + " times (state in JS, native view)");
+  if (count === 5) {
+    nugelo.toast("5 clicks — JS callback from a native Button works");
   }
 });

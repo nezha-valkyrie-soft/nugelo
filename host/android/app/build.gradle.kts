@@ -14,7 +14,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-spike"
-        // Universal: HP 32-bit (armeabi-v7a) + 64-bit (arm64-v8a)
+        // Universal: 32-bit phones (armeabi-v7a) + 64-bit (arm64-v8a)
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         }
@@ -22,7 +22,7 @@ android {
 
     buildTypes {
         debug {
-            // Spike dibagikan sebagai APK debug yang bisa langsung diinstall.
+            // The spike ships as a directly installable debug APK.
             isMinifyEnabled = false
         }
         release {
@@ -52,7 +52,7 @@ tasks.withType<com.android.build.gradle.tasks.PackageAndroidArtifact> {
     }
 }
 
-// Nama APK tetap agar mudah diunduh dari release.
+// Fixed APK name so the release download is predictable.
 android.applicationVariants.all {
     outputs.all {
         (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)

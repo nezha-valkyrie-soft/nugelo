@@ -9,8 +9,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Sisi native yang dipanggil JS lewat bridge.
- * Semua view di sini native asli Android, bukan WebView.
+ * Native side called by JS through the bridge.
+ * Every view here is a real native Android view, not a WebView.
  */
 class HostBridge(private val activity: Activity) {
     val root: LinearLayout = LinearLayout(activity).apply {
@@ -30,17 +30,17 @@ class HostBridge(private val activity: Activity) {
         root.addView(label)
     }
 
-    /** nugelo.toast("...") -> android.widget.Toast asli */
+    /** nugelo.toast("...") -> real android.widget.Toast */
     fun toast(message: String) {
         Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
     }
 
-    /** nugelo.label("...") -> TextView native */
+    /** nugelo.label("...") -> native TextView */
     fun setLabel(text: String) {
         label.text = text
     }
 
-    /** nugelo.button("...", cb) -> Button native; klik memanggil callback JS */
+    /** nugelo.button("...", cb) -> native Button; clicks call the JS callback */
     fun addButton(text: String, id: Int) {
         val button = Button(activity).apply {
             this.text = text

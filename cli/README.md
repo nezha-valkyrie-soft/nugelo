@@ -1,6 +1,6 @@
 # cli
 
-Perintah `nugelo`:
+The `nugelo` command:
 
 ```bash
 nugelo new project-name
@@ -11,4 +11,4 @@ nugelo add plugin-name
 nugelo doctor
 ```
 
-Belum ada kode — langkah 4 di [roadmap](../docs/roadmap.md).
+No code yet — step 4 in the [roadmap](../docs/roadmap.md).

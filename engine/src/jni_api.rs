@@ -1,4 +1,4 @@
-//! Permukaan JNI yang dipanggil host Kotlin (`NugeloEngine`).
+//! JNI surface called by the Kotlin host (`NugeloEngine`).
 
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ use jni::JNIEnv;
 use crate::engine;
 use crate::host::Host;
 
-/// `NugeloEngine.eval(host, script): String` — "ok" atau pesan error JS.
+/// `NugeloEngine.eval(host, script): String` — "ok" or a JS error.
 #[no_mangle]
 pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_eval<'local>(
     mut env: JNIEnv<'local>,
@@ -29,7 +29,7 @@ pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_eval<'local>(
     env.new_string(text).expect("new_string")
 }
 
-/// `NugeloEngine.dispatch(id)` — klik Button native ke callback JS.
+/// `NugeloEngine.dispatch(id)` — native Button click to JS callback.
 #[no_mangle]
 pub extern "system" fn Java_org_nezha_nugelo_NugeloEngine_dispatch(
     _env: JNIEnv<'_>,

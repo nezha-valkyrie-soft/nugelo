@@ -1,4 +1,4 @@
-//! Runtime QuickJS tunggal (thread utama) + registry callback.
+//! Single QuickJS runtime (main thread) + callback registry.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -10,7 +10,7 @@ use crate::globals;
 use crate::host::Host;
 
 struct Engine {
-    // Runtime harus hidup selama Context dipakai.
+    // The runtime must outlive the context.
     _runtime: Runtime,
     context: Context,
     callbacks: CallbackRegistry<Persistent<Function<'static>>>,
@@ -20,7 +20,7 @@ thread_local! {
     static ENGINE: RefCell<Option<Engine>> = const { RefCell::new(None) };
 }
 
-/// Buat runtime bila belum ada, lalu pasang global `nugelo`/`console`.
+/// Create the runtime if needed and install `nugelo`/`console`.
 pub fn ensure(host: Arc<Host>) -> Result<(), String> {
     ENGINE.with(|cell| {
         let mut slot = cell.borrow_mut();
@@ -41,12 +41,12 @@ pub fn ensure(host: Arc<Host>) -> Result<(), String> {
     })
 }
 
-/// Jalankan script JS; kembalikan "ok" atau pesan error.
+/// Run a JS script; return "ok" or an error message.
 pub fn eval(script: &str) -> Result<String, String> {
-    // Clone context lalu lepas borrow: closure JS (nugelo.button)
-    // meminjam ENGINE lagi saat script jalan.
+    // Clone the context and drop the borrow: JS closures
+    // (nugelo.button) borrow ENGINE again while the script runs.
     let context = ENGINE.with(|cell| cell.borrow().as_ref().map(|e| e.context.clone()));
-    let context = context.ok_or("engine belum siap")?;
+    let context = context.ok_or("engine not ready")?;
     context.with(|ctx| {
         ctx.eval::<(), _>(script)
             .map(|_| "ok".to_string())
@@ -54,7 +54,7 @@ pub fn eval(script: &str) -> Result<String, String> {
     })
 }
 
-/// Daftarkan callback klik Button; kembalikan id untuk host native.
+/// Register a Button click callback; return its id for the host.
 pub fn register_button_callback(cb: Function<'_>) -> Option<i32> {
     let ctx = cb.ctx().clone();
     ENGINE.with(|cell| {
@@ -64,7 +64,7 @@ pub fn register_button_callback(cb: Function<'_>) -> Option<i32> {
     })
 }
 
-/// Klik Button native -> panggil callback JS dengan id ini.
+/// Native Button click -> call the JS callback with this id.
 pub fn dispatch(id: i32) {
     let found = ENGINE.with(|cell| {
         cell.borrow().as_ref().and_then(|engine| {

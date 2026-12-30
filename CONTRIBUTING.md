@@ -1,29 +1,30 @@
 # Contributing
 
-Standar kode Nugelo — berlaku sejak spike, bukan nanti.
+Nugelo code standards — in force from the spike, not later.
 
-## Struktur
+## Structure
 
-- Kode dipecah ke komponen/modul terkecil yang reusable, satu tanggung
-  jawab tiap file. Tidak ada file raksasa atau campur aduk.
-- Engine Rust: `engine/src/` per modul (`host`, `callbacks`, `globals`,
-  `engine`, `jni_api`). Host Android: `host/android/` per kelas Kotlin.
-- Penamaan konsisten: Rust `snake_case`, Kotlin `PascalCase`/`camelCase`,
-  JS API `camelCase`.
+- Split code into the smallest reusable components/modules, one
+  responsibility per file. No giant or mixed-up files.
+- Rust engine: `engine/src/` per module (`host`, `callbacks`, `globals`,
+  `engine`, `jni_api`). Android host: `host/android/` per Kotlin class.
+- Naming conventions: standard English everywhere — code, files,
+  folders, API, CLI output, and technical documentation. Rust
+  `snake_case`, Kotlin `PascalCase`/`camelCase`, JS API `camelCase`.
 
-## Kualitas
+## Quality
 
-- Rust: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`
-  harus hijau (dijalankan CI).
-- Kotlin: `ktlintCheck` harus hijau (dijalankan CI).
-- Bagian inti (logika murni) wajib punya unit test.
-- Tidak ada kode asal jadi: tidak ada placeholder, fungsi mati, atau
-  klaim fitur yang belum terbukti. README/docs harus akurat dengan
-  status sebenarnya.
-- Commit: Conventional Commits, bahasa Inggris
+- Rust: `cargo fmt --check`, `cargo clippy -- -D warnings`, and
+  `cargo test` must pass (run by CI).
+- Kotlin: `ktlintCheck` must pass (run by CI).
+- Core logic (pure functions/registries) must have unit tests.
+- No throwaway code: no placeholders, dead functions, or claims of
+  features that are not proven yet. README/docs must match the actual
+  status.
+- Commits: Conventional Commits in English
   (`feat(engine): ...`, `fix(ci): ...`, `docs: ...`).
 
 ## Build
 
-Lihat [engine/README.md](engine/README.md). CI membangun APK universal
-`armeabi-v7a` + `arm64-v8a` dan menerbitkannya di release spike.
+See [engine/README.md](engine/README.md). CI builds a universal APK
+(`armeabi-v7a` + `arm64-v8a`) and publishes it in the spike release.

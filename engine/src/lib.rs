@@ -1,27 +1,27 @@
-//! Nugelo engine spike (langkah 1): QuickJS runtime + bridge ke host native.
+//! Nugelo engine spike (step 1): QuickJS runtime + native host bridge.
 //!
-//! JS yang jalan di QuickJS bisa memanggil host Android (Kotlin) lewat
-//! objek global `nugelo`:
+//! JS running in QuickJS calls the Android host (Kotlin) through the
+//! global `nugelo` object:
 //!
 //! ```js
-//! nugelo.label("Halo dari JS")          // TextView native
-//! nugelo.button("Klik", () => { ... })  // Button native + callback JS
-//! nugelo.toast("Halo")                  // android.widget.Toast native
+//! nugelo.label("Hello from JS")         // native TextView
+//! nugelo.button("Tap", () => { ... })   // native Button + JS callback
+//! nugelo.toast("Hello")                 // native android.widget.Toast
 //! console.log("...")                    // Logcat
 //! ```
 //!
-//! Semua panggilan itu menyeberang JNI ke `org.nezha.nugelo.HostBridge`
-//! di sisi Kotlin, yang membuat view native asli. Bukan WebView.
+//! Every call crosses JNI to `org.nezha.nugelo.HostBridge` on the
+//! Kotlin side, which creates real native views. Not a WebView.
 //!
-//! Batasan spike: satu runtime, hanya thread utama (UI thread), belum ada
-//! JSX/state/router — itu langkah berikutnya di roadmap.
+//! Spike limits: one runtime, main (UI) thread only, no JSX/state/
+//! router yet — those are the next roadmap steps.
 //!
-//! Struktur modul (kecil, satu tanggung jawab tiap file):
-//! - [`host`] — pegangan host native lewat JNI
-//! - [`callbacks`] — registry callback event (teruji unit test)
-//! - [`globals`] — objek global JS `nugelo`/`console`
-//! - [`engine`] — runtime QuickJS + eval/dispatch
-//! - [`jni_api`] — permukaan JNI untuk host Kotlin
+//! Module structure (small, one responsibility per file):
+//! - [`host`] — handle to the native host over JNI
+//! - [`callbacks`] — event callback registry (unit-tested)
+//! - [`globals`] — JS globals `nugelo`/`console`
+//! - [`engine`] — QuickJS runtime + eval/dispatch
+//! - [`jni_api`] — JNI surface for the Kotlin host
 
 mod callbacks;
 mod engine;

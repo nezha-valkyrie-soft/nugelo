@@ -1,14 +1,14 @@
 package org.nezha.nugelo
 
-/** Jembatan ke engine Rust + QuickJS (libnugelo_engine.so). */
+/** Bridge to the Rust + QuickJS engine (libnugelo_engine.so). */
 object NugeloEngine {
     init {
         System.loadLibrary("nugelo_engine")
     }
 
-    /** Jalankan script JS; kembalikan "ok" atau pesan error. */
+    /** Run a JS script; return "ok" or an error message. */
     external fun eval(host: HostBridge, script: String): String
 
-    /** Klik Button native -> callback JS dengan id ini. */
+    /** Native Button click -> JS callback with this id. */
     external fun dispatch(id: Int)
 }

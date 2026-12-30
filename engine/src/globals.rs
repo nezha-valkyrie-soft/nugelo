@@ -1,4 +1,4 @@
-//! Objek global JS yang disediakan engine: `nugelo` dan `console`.
+//! JS globals provided by the engine: `nugelo` and `console`.
 
 use std::sync::Arc;
 
@@ -7,7 +7,7 @@ use rquickjs::{Ctx, Function, Object, Result};
 use crate::engine::register_button_callback;
 use crate::host::Host;
 
-/// Pasang `nugelo.{toast,label,button}` dan `console.log` ke konteks JS.
+/// Install `nugelo.{toast,label,button}` and `console.log` into JS.
 pub fn install(ctx: &Ctx<'_>, host: Arc<Host>) -> Result<()> {
     let nugelo = Object::new(ctx.clone())?;
 

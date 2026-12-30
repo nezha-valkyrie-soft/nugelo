@@ -1,6 +1,6 @@
 # template
 
-Template project hasil `nugelo new`: folder `pages/` (router file-based),
-`app.jsx`, dan konfigurasi minimal.
+Project template created by `nugelo new`: a `pages/` folder (file-based
+router), `app.jsx`, and minimal configuration.
 
-Belum ada isi — langkah 4 di [roadmap](../docs/roadmap.md).
+No content yet — step 4 in the [roadmap](../docs/roadmap.md).

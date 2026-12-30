@@ -1,39 +1,50 @@
 # engine
 
-Inti Nugelo: Rust + QuickJS + bridge ke native, host Android Kotlin tipis
-(iOS Swift menyusul).
+The Nugelo core: Rust + QuickJS + native bridge, thin Kotlin Android
+host (Swift iOS host later).
 
-## Status: spike langkah 1
+## Status: step 1 spike
 
-Sudah ada kode pertama (`src/lib.rs`):
+First code is in (`src/`, split into small modules):
 
-- Runtime QuickJS ditanam lewat Rust (`rquickjs`), diekspos ke Kotlin
-  lewat JNI: `NugeloEngine.eval(host, script)` dan `dispatch(id)`.
-- JS mendapat objek global `nugelo`:
-  - `nugelo.label(text)` — TextView native
-  - `nugelo.button(text, callback)` — Button native, klik memanggil
-    callback JS
-  - `nugelo.toast(message)` — `android.widget.Toast` native
-  - `console.log(message)` — Logcat
-- Host Android contoh ada di [`../host/android`](../host/android),
-  script contoh di `host/android/app/src/main/assets/main.js`
-  (salinan: [`../examples/spike/main.js`](../examples/spike/main.js)).
+- `host.rs` — handle to the native host over JNI
+- `callbacks.rs` — JS callback registry for native events (unit-tested)
+- `globals.rs` — JS globals `nugelo` and `console`
+- `engine.rs` — QuickJS runtime, `eval`/`dispatch`
+- `jni_api.rs` — JNI surface called by the Kotlin host
+- `lib.rs` — crate documentation and module wiring only
 
-Belum ada: JSX, `state()`/`computed()`, layout Stack/Grid/Scroll/Absolute,
-styling, router, CLI — itu langkah 2–6 di [roadmap](../docs/roadmap.md).
-Satu runtime, thread utama saja.
+The QuickJS runtime is embedded through Rust (`rquickjs`) and exposed
+to Kotlin over JNI: `NugeloEngine.eval(host, script)` and
+`dispatch(id)`. JS gets a global `nugelo` object:
+
+- `nugelo.label(text)` — native TextView
+- `nugelo.button(text, callback)` — native Button; clicks call the JS
+  callback
+- `nugelo.toast(message)` — native `android.widget.Toast`
+- `console.log(message)` — Logcat
+
+Example Android host: [`../host/android`](../host/android); example
+script: `host/android/app/src/main/assets/main.js` (copy:
+[`../examples/spike/main.js`](../examples/spike/main.js)).
+
+Not yet: JSX, `state()`/`computed()`, Stack/Grid/Scroll/Absolute
+layouts, styling, router, CLI — steps 2–6 in the
+[roadmap](../docs/roadmap.md). One runtime, main thread only.
 
 ## Build
 
-CI GitHub Actions (`.github/workflows/android.yml`) membangun engine untuk
-`armeabi-v7a` + `arm64-v8a` dengan `cargo-ndk`, lalu APK universal dengan
-Gradle. Lokal:
+GitHub Actions CI (`.github/workflows/android.yml`) runs
+rustfmt/clippy/tests, builds the engine for `armeabi-v7a` + `arm64-v8a`
+with `cargo-ndk`, then a universal APK with Gradle (including
+`ktlintCheck`). Locally:
 
 ```bash
 cd engine
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 cargo ndk --target armeabi-v7a --target arm64-v8a --platform 24 \
   --output-dir ../host/android/app/src/main/jniLibs build --release
 cd ../host/android
-gradle assembleDebug
+gradle ktlintCheck assembleDebug
 # APK: app/build/outputs/apk/debug/nugelo-spike.apk
 ```

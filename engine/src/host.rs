@@ -1,10 +1,10 @@
-//! Pegangan ke host native (Kotlin) yang dipanggil dari JS lewat JNI.
+//! Handle to the native host (Kotlin) called from JS over JNI.
 
 use jni::objects::{GlobalRef, JObject, JValue};
 use jni::JavaVM;
 
-/// Host bridge Android (`org.nezha.nugelo.HostBridge`), aman dipakai
-/// dari closure JS karena memegang `GlobalRef` + `JavaVM`.
+/// Android host bridge (`org.nezha.nugelo.HostBridge`); safe to use
+/// from JS closures because it holds a `GlobalRef` + `JavaVM`.
 pub struct Host {
     vm: JavaVM,
     bridge: GlobalRef,
@@ -15,7 +15,7 @@ impl Host {
         Self { vm, bridge }
     }
 
-    /// Panggil method host `method(String)`, mis. `toast`/`setLabel`/`log`.
+    /// Call a host `method(String)`, e.g. `toast`/`setLabel`/`log`.
     pub fn call_string(&self, method: &str, arg: &str) {
         if let Ok(mut env) = self.vm.attach_current_thread() {
             if let Ok(jarg) = env.new_string(arg) {
@@ -30,7 +30,7 @@ impl Host {
         }
     }
 
-    /// Panggil `addButton(String, int)` di host.
+    /// Call `addButton(String, int)` on the host.
     pub fn call_add_button(&self, text: &str, id: i32) {
         if let Ok(mut env) = self.vm.attach_current_thread() {
             if let Ok(jtext) = env.new_string(text) {
