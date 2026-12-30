@@ -202,7 +202,7 @@ jobs:
             echo "== logcat Nugelo/AndroidRuntime =="
             grep -E "Nugelo|AndroidRuntime|FATAL" emulator-logcat.txt | tail -60 || true
             echo "::warning title=emulator-texts::$(grep -o 'text="[^"]*"' emulator-window.xml | head -30 | tr '\n' ' ')"
-            echo "::warning title=emulator-logcat::$(grep -E 'Nugelo|AndroidRuntime|FATAL' emulator-logcat.txt | tail -15 | tr '\n' '|' | cut -c1-1500)"
+            echo "::warning title=emulator-logcat::$(grep -A 25 'FATAL EXCEPTION' emulator-logcat.txt | head -30 | tr '\n' '|' | cut -c1-1500)"
             grep -qi "tap me" emulator-window.xml
             grep -q "Nugelo" emulator-window.xml
             ! grep -q "Nugelo error" emulator-window.xml
