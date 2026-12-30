@@ -1,7 +1,8 @@
 # Nugelo roadmap
 
-Status: full component set written (v0.3.0). v0.2.0 verified on a
-physical Infinix (counter, input, switch, card, progress).
+Status: state/JSX/router/CLI/hot reload/widget/theme runtime written
+(v0.4.0). v0.2.0 verified on a physical Infinix (counter, input,
+switch, card, progress); v0.4.0 not yet phone-verified.
 
 ## Step 1 — JS runtime + bridge
 
@@ -34,24 +35,34 @@ physical Infinix (counter, input, switch, card, progress).
   `"$primary"` style values). See [components.md](components.md).
 - Later: CSS classes, full `android.*` object graph, live map provider.
 
-## Step 3 — Reactive state + JSX compiler
+## Step 3 — Reactive state + JSX compiler (v0.4.0, done)
 
-- Built-in `state()` / `computed()`, dependency tracking on read/render.
-- Build-time JSX compiler → component function calls, not React.
-- Only components that read changed state update.
+- Built-in `state()` / `computed()` / `effect()` signals with
+  dependency tracking; a component prop bound to a signal updates
+  only itself. Named state (`state("count", 0)`) is global and
+  survives hot reload.
+- JSX compiler (`cli/src/compiler.js`) → `h()` component calls, not
+  React. Elements, string/{expression}/boolean attributes, text and
+  {expression} children, fragments.
 
-## Step 4 — CLI + template
+## Step 4 — CLI + template + router (v0.4.0, done)
 
 - `nugelo new`, `run android`, `build android`, `add`, `doctor`
-  (`run ios` after the Swift host).
-- Minimal project template: `pages/`, `app.jsx`, configuration.
+  (`run ios` after the Swift host), with the ◆ Nugelo checklist UI.
+- Template: `pages/`, `app.jsx`, `nugelo.json`.
 - Router: file-based `pages/` + manual `router.add`; manual wins.
+  `navigate(name, params)`, `back()`, `RouterOutlet`.
+- Widget: `<Widget size="2x2">` → Android RemoteViews, updated from
+  JS, content persisted for redraw after reboot.
+- Theme runtime: `setTheme` restyles every mounted component.
 
-## Step 5 — Hot reload
+## Step 5 — Hot reload (v0.4.0, done)
 
-- Local dev server sends a new JS bundle to the app; re-render without
-  reinstalling.
-- Preserve state across reloads where possible.
+- CLI dev server watches the project, rebundles on save and pushes
+  the bundle over WebSocket (`adb reverse tcp:8765`); the debug host
+  re-evaluates it in the same engine, so named state is preserved.
+- Verified locally (server + WebSocket client + file change);
+  not yet verified on a physical phone.
 
 ## Step 6 — Native plugins
 

@@ -46,6 +46,14 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libclang-dev
 
+      - name: Setup Node (CLI tests)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: CLI + runtime tests (JSX, state, router, theme, widget)
+        run: node --test cli/test/nugelo.test.js
+
       - name: Engine quality (rustfmt + clippy + tests)
         working-directory: engine
         run: |
@@ -77,7 +85,7 @@ jobs:
 
       - name: APK size
         run: |
-          APK=host/android/app/build/outputs/apk/debug/nugelo-components.apk
+          APK=host/android/app/build/outputs/apk/debug/nugelo.apk
           ls -lh "$APK"
           echo "APK_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
           unzip -l "$APK" | grep -E '\.so|classes|main\.js' || true
@@ -85,26 +93,24 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nugelo-components-apk
-          path: host/android/app/build/outputs/apk/debug/nugelo-components.apk
+          name: nugelo-apk
+          path: host/android/app/build/outputs/apk/debug/nugelo.apk
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: components-v0.3.0
-          name: Nugelo components v0.3.0 (full component set)
+          tag_name: framework-v0.4.0
+          name: Nugelo v0.4.0 (state, JSX, router, CLI, hot reload, widget)
           body: |
-            Full component set: Page, Stack, Grid, Scroll, Absolute,
-            SafeArea, Label, RichText, Button, TextField, TextArea, Switch,
-            Checkbox, Radio, Slider, Picker, DatePicker, Image, Icon, Badge,
-            Avatar, Card, Divider, Progress, Spinner, List, GridList, Tabs,
-            BottomNav, Header, Sheet, Dialog, Menu, Video, Audio, Map
-            (honest placeholder, live maps need an API key), WebView, Canvas,
-            Toast — real native views from JS,
-            plus wrapped native APIs (sensors, storage, clipboard, vibrate,
-            device, battery, network, notifications, location, camera,
-            gallery, bluetooth, NFC, biometric, contacts, audio).
+            Framework core: reactive state()/computed()/effect() with
+            named global state, JSX compiler to h() calls, file-based
+            pages/ router + manual router.add (manual wins), CLI
+            (nugelo new/run android/build android/add/doctor) with the
+            ◆ Nugelo checklist UI, WebSocket hot reload that preserves
+            named state, home-screen Widget via RemoteViews, runtime
+            theme restyle of mounted components. Example app in
+            examples/app uses JSX + state + router for real.
             Universal APK (armeabi-v7a + arm64-v8a), ${{ env.APK_BYTES }} bytes.
             Not yet verified on a physical phone.
-          files: host/android/app/build/outputs/apk/debug/nugelo-components.apk
+          files: host/android/app/build/outputs/apk/debug/nugelo.apk

@@ -76,11 +76,28 @@ class NativeApi(
                 "sensors.on" -> sensors.on(args.string("sensor"), callbackId)
                 "sensors.off" -> sensors.off(callbackId)
                 "android.call" -> androidCall(args)
+                "view.clear" -> viewClear(args)
+                "widget.update" -> widgetUpdate(args)
                 else -> error("unknown native api: $method")
             }
         } catch (e: Exception) {
             error(e.message ?: e.javaClass.simpleName)
         }
+
+    private fun viewClear(args: Props): String {
+        host.clearChildren(args.int("id"))
+        return JSONObject().put("ok", true).toString()
+    }
+
+    private fun widgetUpdate(args: Props): String {
+        NugeloWidget.update(
+            activity,
+            args.string("title", "Nugelo"),
+            args.string("text"),
+            args.string("button"),
+        )
+        return JSONObject().put("ok", true).toString()
+    }
 
     /** MainActivity forwards camera/gallery results here. */
     fun onActivityResult(

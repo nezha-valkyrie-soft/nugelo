@@ -7,7 +7,11 @@ A framework for building **native** apps with JavaScript — similar to
 NativeScript, but truly native: the UI is real native Android/iOS
 components, **not a WebView**.
 
-> Status: full component set (v0.3.0) — JS builds Page, Stack, Grid,
+> Status: framework core (v0.4.0) — JSX, reactive `state()`/
+> `computed()`, file-based + manual router, CLI (`nugelo new/run/
+> build/add/doctor`), WebSocket hot reload that preserves named
+> state, home-screen Widget (RemoteViews) and runtime theme restyle.
+> JS builds Page, Stack, Grid,
 > Scroll, Absolute, SafeArea, Label, RichText, Button, TextField,
 > TextArea, Switch, Checkbox, Radio, Slider, Picker, DatePicker, Image,
 > Icon, Badge, Avatar, Card, Divider, Progress, Spinner, List, GridList,
@@ -17,12 +21,12 @@ components, **not a WebView**.
 > with wrapped native APIs (sensors, GPS, camera, gallery, storage,
 > files, notifications, vibrate, clipboard, share, permissions,
 > network, bluetooth, NFC, biometric, audio, battery, contacts).
-> Not a full framework yet: JSX/state/router/CLI come next; see the
+> Not phone-verified yet for v0.4.0; see the
 > [roadmap](docs/roadmap.md), [components](docs/components.md) and
 > [native API](docs/native-api.md) and
 > [syntax decisions](docs/syntax.md). CI builds a universal APK
 > (`armeabi-v7a` + `arm64-v8a`) and publishes it in the
-> `components-v0.3.0` release.
+> `framework-v0.4.0` release.
 
 ## Concept
 

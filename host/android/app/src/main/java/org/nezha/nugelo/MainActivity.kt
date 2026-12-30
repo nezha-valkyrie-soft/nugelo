@@ -7,6 +7,7 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var host: HostBridge
+    private var devClient: DevClient? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,6 +20,21 @@ class MainActivity : Activity() {
         if (result != "ok") {
             Toast.makeText(this, result, Toast.LENGTH_LONG).show()
         }
+        if (BuildConfig.DEBUG) {
+            devClient = DevClient { bundle ->
+                runOnUiThread {
+                    val reload = NugeloEngine.eval(host, bundle)
+                    val message = if (reload == "ok") "Hot reload" else reload
+                    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                }
+            }
+            devClient?.start()
+        }
+    }
+
+    override fun onDestroy() {
+        devClient?.stop()
+        super.onDestroy()
     }
 
     @Deprecated("Host forwards camera/gallery results to the native API")

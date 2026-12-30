@@ -38,6 +38,16 @@ class HostBridge(
     private val callbacks = mutableMapOf<String, Int>()
     private val radioGroups = mutableMapOf<String, MutableList<RadioButton>>()
 
+    /** Remove all children (router outlet page swap). */
+    fun clearChildren(id: Int) {
+        val view = views[id] as? ViewGroup ?: return
+        if (view is ScrollView) {
+            (view.getChildAt(0) as? ViewGroup)?.removeAllViews()
+        } else {
+            view.removeAllViews()
+        }
+    }
+
     fun toast(message: String) {
         Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
     }

@@ -12,8 +12,8 @@ android {
         applicationId = "org.nezha.nugelo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // Universal: 32-bit phones (armeabi-v7a) + 64-bit (arm64-v8a)
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a")
@@ -31,6 +31,9 @@ android {
         }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -56,6 +59,6 @@ tasks.withType<com.android.build.gradle.tasks.PackageAndroidArtifact> {
 android.applicationVariants.all {
     outputs.all {
         (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl)
-            .outputFileName = "nugelo-components.apk"
+            .outputFileName = "nugelo.apk"
     }
 }

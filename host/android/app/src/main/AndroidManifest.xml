@@ -18,6 +18,7 @@
 
     <application
         android:label="Nugelo"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Nugelo">
         <activity
             android:name=".MainActivity"
@@ -27,5 +28,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".NugeloWidget"
+            android:exported="true"
+            android:label="Nugelo">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_nugelo_info" />
+        </receiver>
     </application>
 </manifest>

@@ -1,0 +1,8 @@
+{
+  "name": "nugelo",
+  "version": "0.4.0",
+  "description": "Nugelo CLI: create, run and build truly native apps written in JS",
+  "license": "MIT",
+  "bin": { "nugelo": "src/main.js" },
+  "scripts": { "test": "node --test test/nugelo.test.js" }
+}
