@@ -12,19 +12,24 @@ import android.widget.Toast
  * Native side called by JS through the bridge.
  * Every view here is a real native Android view, not a WebView.
  */
-class HostBridge(private val activity: Activity) {
-    val root: LinearLayout = LinearLayout(activity).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(48, 48, 48, 48)
-    }
+class HostBridge(
+    private val activity: Activity,
+) {
+    val root: LinearLayout =
+        LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 48, 48, 48)
+        }
 
-    private val label: TextView = TextView(activity).apply {
-        textSize = 24f
-        layoutParams = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
-    }
+    private val label: TextView =
+        TextView(activity).apply {
+            textSize = 24f
+            layoutParams =
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                )
+        }
 
     init {
         root.addView(label)
@@ -41,15 +46,20 @@ class HostBridge(private val activity: Activity) {
     }
 
     /** nugelo.button("...", cb) -> native Button; clicks call the JS callback */
-    fun addButton(text: String, id: Int) {
-        val button = Button(activity).apply {
-            this.text = text
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            )
-            setOnClickListener { NugeloEngine.dispatch(id) }
-        }
+    fun addButton(
+        text: String,
+        id: Int,
+    ) {
+        val button =
+            Button(activity).apply {
+                this.text = text
+                layoutParams =
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    )
+                setOnClickListener { NugeloEngine.dispatch(id) }
+            }
         root.addView(button)
     }
 
