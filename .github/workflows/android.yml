@@ -1,0 +1,87 @@
+name: android-spike
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Setup Rust (armv7 + arm64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: armv7-linux-androideabi,aarch64-linux-android
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Build engine Rust + QuickJS (universal)
+        working-directory: engine
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          cargo ndk \
+            --target armeabi-v7a \
+            --target arm64-v8a \
+            --platform 24 \
+            --output-dir ../host/android/app/src/main/jniLibs \
+            build --release
+          ls -lh ../host/android/app/src/main/jniLibs/*/
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK universal
+        working-directory: host/android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Ukuran APK
+        run: |
+          APK=host/android/app/build/outputs/apk/debug/nugelo-spike.apk
+          ls -lh "$APK"
+          echo "APK_BYTES=$(stat -c%s "$APK")" >> "$GITHUB_ENV"
+          unzip -l "$APK" | grep -E '\.so|classes|main\.js' || true
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nugelo-spike-apk
+          path: host/android/app/build/outputs/apk/debug/nugelo-spike.apk
+
+      - name: Publish release spike
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: spike-v0.1.0
+          name: Nugelo spike v0.1.0 (langkah 1)
+          body: |
+            Spike engine langkah 1: Rust + QuickJS, host Android Kotlin.
+            JS membuat Label + Button native dan Toast android.widget.Toast.
+            APK universal armeabi-v7a + arm64-v8a, ukuran ${{ env.APK_BYTES }} byte.
+            Belum terverifikasi di HP fisik.
+          files: host/android/app/build/outputs/apk/debug/nugelo-spike.apk

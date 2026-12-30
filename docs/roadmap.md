@@ -1,6 +1,7 @@
 # Roadmap Nugelo
 
-Status: fondasi dokumen. Belum ada engine yang jalan.
+Status: spike langkah 1 tertulis (engine Rust + QuickJS + host Kotlin,
+CI membangun APK universal). Verifikasi di HP fisik menyusul.
 
 ## Langkah 1 — Runtime JS + bridge
 

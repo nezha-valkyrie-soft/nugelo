@@ -21,3 +21,6 @@ DerivedData/
 .idea/
 .vscode/
 .DS_Store
+
+# Hasil build engine (dibuat CI)
+host/android/app/src/main/jniLibs/

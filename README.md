@@ -6,8 +6,12 @@ Project open source dari organisasi **Nezha Valkyrie Soft**
 Framework pembuat aplikasi **native** pakai JavaScript — serupa NativeScript,
 tapi bener-bener native: UI-nya komponen native asli Android/iOS, **bukan WebView**.
 
-> Status: fondasi awal (repo + dokumen konsep). Framework-nya belum jalan;
-> lihat [roadmap](docs/roadmap.md).
+> Status: spike langkah 1 — engine Rust + QuickJS sudah bisa menjalankan JS
+> yang membuat Label + Button native dan Toast `android.widget.Toast`
+> lewat bridge JNI (host Android Kotlin di `host/android`). Belum framework
+> penuh: JSX/state/router/CLI menyusul; lihat [roadmap](docs/roadmap.md).
+> APK spike universal (`armeabi-v7a` + `arm64-v8a`) dibangun CI dan
+> diterbitkan di release `spike-v0.1.0`.
 
 ## Konsep
 
