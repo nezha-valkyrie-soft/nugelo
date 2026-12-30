@@ -7,7 +7,10 @@ object NugeloEngine {
     }
 
     /** Run a JS script; return "ok" or an error message. */
-    external fun eval(host: HostBridge, script: String): String
+    external fun eval(
+        host: HostBridge,
+        script: String,
+    ): String
 
     /** Native Button click -> JS callback with this id. */
     external fun dispatch(id: Int)
