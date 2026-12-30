@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   build:
+    needs: emulator
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -100,17 +101,113 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: framework-v0.4.0
-          name: Nugelo v0.4.0 (state, JSX, router, CLI, hot reload, widget)
+          tag_name: framework-v0.4.1
+          name: Nugelo v0.4.1 (blank-screen fix, emulator verified)
           body: |
-            Framework core: reactive state()/computed()/effect() with
-            named global state, JSX compiler to h() calls, file-based
-            pages/ router + manual router.add (manual wins), CLI
-            (nugelo new/run android/build android/add/doctor) with the
-            ◆ Nugelo checklist UI, WebSocket hot reload that preserves
-            named state, home-screen Widget via RemoteViews, runtime
-            theme restyle of mounted components. Example app in
-            examples/app uses JSX + state + router for real.
+            Fix for the v0.4.0 blank screen: RouterOutlet deferred its
+            initial navigation to a Promise microtask, but the QuickJS
+            engine never executed pending jobs, so the first page never
+            mounted. Initial route now mounts synchronously during
+            render, the engine drains the job queue after eval and
+            after native callbacks, and JS failures show a visible
+            error screen instead of a silent blank page.
+            Verified in the CI Android emulator (screenshot + UI dump
+            in workflow artifacts) before release.
             Universal APK (armeabi-v7a + arm64-v8a), ${{ env.APK_BYTES }} bytes.
-            Not yet verified on a physical phone.
+            Not yet re-verified on a physical phone.
           files: host/android/app/build/outputs/apk/debug/nugelo.apk
+
+  emulator:
+    # Dadan's order: prove on an emulator that the app is not blank
+    # before releasing. x86_64 engine build for the emulator image;
+    # the shipped APK stays universal armeabi-v7a + arm64-v8a.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK (preinstalled on runner)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r27c
+          add-to-path: false
+
+      - name: Setup Rust (x86_64 for emulator)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-linux-android
+
+      - name: Install cargo-ndk + libclang (bindgen rquickjs-sys)
+        run: |
+          cargo install cargo-ndk --locked
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libclang-dev
+
+      - name: Build engine for emulator (x86_64)
+        working-directory: engine
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          cargo ndk \
+            --target x86_64 \
+            --platform 24 \
+            --output-dir ../host/android/app/src/main/jniLibs \
+            build --release
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK (emulator)
+        working-directory: host/android
+        run: gradle ktlintCheck assembleDebug --stacktrace
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run in emulator, screenshot + UI dump (must not be blank)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            adb install -r host/android/app/build/outputs/apk/debug/nugelo.apk
+            adb shell am start -n org.nezha.nugelo/.MainActivity
+            sleep 8
+            adb exec-out screencap -p > emulator-home.png
+            adb shell uiautomator dump /sdcard/window_dump.xml
+            adb pull /sdcard/window_dump.xml emulator-window.xml
+            adb logcat -d > emulator-logcat.txt
+            grep -q "Tap me" emulator-window.xml
+            grep -q "Nugelo" emulator-window.xml
+            ! grep -q "Nugelo error" emulator-window.xml
+            echo "EMULATOR_OK home rendered, not blank"
+
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-evidence
+          path: |
+            emulator-home.png
+            emulator-window.xml
+            emulator-logcat.txt

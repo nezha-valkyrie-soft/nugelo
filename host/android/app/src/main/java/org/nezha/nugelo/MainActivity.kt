@@ -2,7 +2,11 @@ package org.nezha.nugelo
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -18,19 +22,40 @@ class MainActivity : Activity() {
         val script = assets.open("main.js").bufferedReader().use { it.readText() }
         val result = NugeloEngine.eval(host, script)
         if (result != "ok") {
-            Toast.makeText(this, result, Toast.LENGTH_LONG).show()
+            showError(result)
         }
         if (BuildConfig.DEBUG) {
             devClient =
                 DevClient { bundle ->
                     runOnUiThread {
                         val reload = NugeloEngine.eval(host, bundle)
-                        val message = if (reload == "ok") "Hot reload" else reload
-                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                        if (reload == "ok") {
+                            Toast.makeText(this, "Hot reload", Toast.LENGTH_SHORT).show()
+                        } else {
+                            showError(reload)
+                        }
                     }
                 }
             devClient?.start()
         }
+    }
+
+    /**
+     * A JS failure must be visible on screen, never a silent blank
+     * page (v0.4.0 shipped exactly that failure mode).
+     */
+    private fun showError(message: String) {
+        Log.e("NugeloJS", message)
+        val text =
+            TextView(this).apply {
+                text = "Nugelo error\n\n$message"
+                setTextColor(Color.WHITE)
+                setBackgroundColor(Color.rgb(31, 17, 19))
+                textSize = 16f
+                val pad = (20 * resources.displayMetrics.density).toInt()
+                setPadding(pad, pad, pad, pad)
+            }
+        setContentView(ScrollView(this).apply { addView(text) })
     }
 
     override fun onDestroy() {

@@ -62,16 +62,38 @@ test("named state survives bundle re-evaluation (hot reload)", () => {
   assert.strictEqual(context.__seen, 2);
 });
 
-test("router: manual route wins over file route", async () => {
+test("router: manual route wins, initial route mounts synchronously", () => {
+  // Regression v0.4.0 blank screen: initial navigation was deferred
+  // to a Promise microtask that QuickJS never executed. It must
+  // mount during render(), with no await/microtask involved.
   const { context, created, apis } = loadRuntime();
   vm.runInContext(`
     router.files({ home: () => Label({ text: "file home" }) });
     router.add("home", () => Label({ text: "manual home" }));
     render(Page(null, RouterOutlet({ initial: "home" })));
   `, context);
-  await new Promise((resolve) => setImmediate(resolve));
   assert.ok(created.some((c) => c.props.text === "manual home"));
   assert.ok(apis.some((a) => a.method === "view.clear"));
+});
+
+test("example app bundle renders home synchronously (not blank)", () => {
+  const { context, created } = loadRuntime();
+  const bundle = fs.readFileSync(
+    path.join(__dirname, "..", "..", "host", "android", "app", "src",
+      "main", "assets", "main.js"), "utf8");
+  vm.runInContext(bundle, context);
+  const texts = created.map((c) => c.props.text);
+  assert.ok(texts.includes("Nugelo"), "home title must mount during eval");
+  assert.ok(texts.includes("Tap me"), "home button must mount during eval");
+});
+
+test("unknown initial route shows a visible error, not blank", () => {
+  const { context, created } = loadRuntime();
+  vm.runInContext(
+    `render(Page(null, RouterOutlet({ initial: "missing" })));`, context);
+  const texts = created.map((c) => String(c.props.text || ""));
+  assert.ok(texts.some((t) => t.includes("Nugelo error")));
+  assert.ok(texts.some((t) => t.includes("Unknown route: missing")));
 });
 
 test("setTheme restyles mounted nodes", () => {

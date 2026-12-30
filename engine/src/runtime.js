@@ -183,6 +183,19 @@ function mount(current, parentId) {
   });
   if (parentId) nugelo._addChild(parentId, current.id);
   current.children.forEach(function (child) { mount(child, current.id); });
+  // RouterOutlet initial route: navigate synchronously now that the
+  // outlet has a native id. This used to be deferred to a Promise
+  // microtask, which QuickJS never ran (no job drain), so the first
+  // page never mounted and the app showed a blank screen.
+  if (current._initialRoute) {
+    var initial = current._initialRoute;
+    current._initialRoute = null;
+    try {
+      navigate(initial);
+    } catch (error) {
+      showError(error);
+    }
+  }
   return current.id;
 }
 
@@ -358,17 +371,37 @@ var router = {
 function RouterOutlet(props) {
   var outlet = node("Stack", props || {}, []);
   routerOutlet = outlet;
-  var initial = props && props.initial;
-  // Navigate after mount so the outlet has a native id.
-  var originalUpdate = outlet.update;
-  outlet.update = originalUpdate;
-  setTimeoutSafe(function () { if (initial) navigate(initial); });
+  // mount() navigates to this route synchronously once the outlet
+  // has a native id; never defer first render to a microtask.
+  outlet._initialRoute = (props && props.initial) || null;
   return outlet;
 }
 
-// QuickJS has no timers in this host yet; run on next microtask instead.
+// QuickJS has no timers in this host yet; run on next microtask.
+// The engine drains pending jobs after eval/dispatch, and errors
+// are shown on screen instead of becoming a silent blank page.
 function setTimeoutSafe(fn) {
-  Promise.resolve().then(fn);
+  Promise.resolve().then(fn).catch(showError);
+}
+
+// Visible error surface: a JS failure must never be a blank screen.
+var errorShown = false;
+function showError(error) {
+  var message = String((error && error.stack) || error);
+  try { console.log("Nugelo error: " + message); } catch (ignored) {}
+  if (errorShown) return;
+  errorShown = true;
+  try {
+    render(node("Stack", { style: { padding: 20, background: "#1F1113" } }, [
+      node("Label", {
+        text: "Nugelo error",
+        style: { fontSize: 24, fontWeight: "bold", color: "#FCA5A5" },
+      }, []),
+      node("Label", { text: message, style: { color: "#FFFFFF" } }, []),
+    ]));
+  } catch (ignored) {
+    try { Toast("Nugelo error: " + message); } catch (alsoIgnored) {}
+  }
 }
 
 // Widget: same component syntax, translated to Android RemoteViews.
