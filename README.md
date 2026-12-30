@@ -15,7 +15,8 @@ components, **not a WebView**.
 > network, bluetooth, NFC, biometric, audio, battery, contacts).
 > Not a full framework yet: JSX/state/router/CLI come next; see the
 > [roadmap](docs/roadmap.md), [components](docs/components.md) and
-> [native API](docs/native-api.md). CI builds a universal APK
+> [native API](docs/native-api.md) and
+> [syntax decisions](docs/syntax.md). CI builds a universal APK
 > (`armeabi-v7a` + `arm64-v8a`) and publishes it in the
 > `components-v0.2.0` release.
 
