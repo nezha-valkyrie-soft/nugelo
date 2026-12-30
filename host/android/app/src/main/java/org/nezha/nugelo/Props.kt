@@ -2,6 +2,7 @@ package org.nezha.nugelo
 
 import android.content.Context
 import android.graphics.Color
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Typed access to component props JSON sent from JS. */
@@ -29,6 +30,14 @@ class Props(
         key: String,
         fallback: Boolean = false,
     ): Boolean = json.optBoolean(key, fallback)
+
+    fun array(key: String): JSONArray? = json.optJSONArray(key)
+
+    /** String list from a JSON array prop (items, options, ...). */
+    fun strings(key: String): List<String> {
+        val array = json.optJSONArray(key) ?: return emptyList()
+        return (0 until array.length()).map { array.optString(it) }
+    }
 
     fun color(key: String): Int? {
         val raw = json.optString(key, "")

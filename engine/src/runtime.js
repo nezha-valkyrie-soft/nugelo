@@ -1,4 +1,4 @@
-// Nugelo JS runtime: core components (step 2).
+// Nugelo JS runtime: core + full components (steps 2-3).
 // Components are plain functions returning node descriptors; render()
 // walks the tree and creates real native views through the bridge.
 // JSX/state/router arrive in later steps; this API is what JSX will
@@ -9,6 +9,10 @@ function node(type, props, children) {
   var clean = {};
   props = props || {};
   Object.keys(props).forEach(function (key) {
+    if (typeof props[key] === "string" && props[key].charAt(0) === "$" && currentTheme) {
+      var token = props[key].slice(1);
+      if (currentTheme.colors && currentTheme.colors[token]) props[key] = currentTheme.colors[token];
+    }
     if (key.indexOf("on") === 0 && typeof props[key] === "function") {
       handlers[key.slice(2).toLowerCase()] = props[key];
     } else if (key === "style" && typeof props[key] === "object") {
@@ -66,6 +70,66 @@ var Card = component("Card");
 var Divider = component("Divider");
 var Progress = component("Progress");
 var Spinner = component("Spinner");
+var RichText = component("RichText");
+var TextArea = component("TextArea");
+var Checkbox = component("Checkbox");
+var Radio = component("Radio");
+var Slider = component("Slider");
+var Picker = component("Picker");
+var DatePicker = component("DatePicker");
+var Icon = component("Icon");
+var Badge = component("Badge");
+var Avatar = component("Avatar");
+var List = component("List");
+var GridList = component("GridList");
+var Header = component("Header");
+var Sheet = component("Sheet");
+var Dialog = component("Dialog");
+var Menu = component("Menu");
+var Video = component("Video");
+var Audio = component("Audio");
+var Map = component("Map");
+var WebView = component("WebView");
+var Canvas = component("Canvas");
+
+// Tab carries a page node; BottomNav/Tabs lift pages beside the tabs so
+// the native host can switch content. Custom Tab children are kept.
+function Tab(props) {
+  var children = Array.prototype.slice.call(arguments, 1);
+  props = props || {};
+  var page = props.page || null;
+  var clean = {};
+  Object.keys(props).forEach(function (key) { if (key !== "page") clean[key] = props[key]; });
+  if (children.length) clean._custom = true;
+  var tab = node("Tab", clean, children);
+  tab.page = page;
+  return tab;
+}
+
+function tabHost(type) {
+  return function (props) {
+    var tabs = Array.prototype.slice.call(arguments, 1);
+    var children = [];
+    var pages = [];
+    tabs.forEach(function (tab) {
+      if (!tab) return;
+      children.push(tab);
+      if (tab.page) {
+        tab.page.props._tabPage = tab.props.name || "";
+        pages.push(tab.page);
+      }
+    });
+    return node(type, props || {}, children.concat(pages));
+  };
+}
+var Tabs = tabHost("Tabs");
+var BottomNav = tabHost("BottomNav");
+
+// Basic theme tokens: style values like "$primary" resolve from the
+// active theme; setTheme swaps tokens for newly created nodes.
+var currentTheme = null;
+function createTheme(tokens) { return tokens || {}; }
+function setTheme(theme) { currentTheme = theme; }
 
 function Toast(message) {
   nugelo.toast(String(message));

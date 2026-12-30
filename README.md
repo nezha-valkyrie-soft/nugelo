@@ -7,9 +7,13 @@ A framework for building **native** apps with JavaScript — similar to
 NativeScript, but truly native: the UI is real native Android/iOS
 components, **not a WebView**.
 
-> Status: step 2 core components — JS builds Page, Stack, Grid, Scroll,
-> Absolute, SafeArea, Label, Button, TextField, Switch, Image, Card,
-> Divider, Progress, Spinner and Toast as real native Android views,
+> Status: full component set (v0.3.0) — JS builds Page, Stack, Grid,
+> Scroll, Absolute, SafeArea, Label, RichText, Button, TextField,
+> TextArea, Switch, Checkbox, Radio, Slider, Picker, DatePicker, Image,
+> Icon, Badge, Avatar, Card, Divider, Progress, Spinner, List, GridList,
+> Tabs, BottomNav, Header, Sheet, Dialog, Menu, Video, Audio, Map
+> (honest placeholder; live maps need an API key), WebView, Canvas and
+> Toast as real native Android views,
 > with wrapped native APIs (sensors, GPS, camera, gallery, storage,
 > files, notifications, vibrate, clipboard, share, permissions,
 > network, bluetooth, NFC, biometric, audio, battery, contacts).
@@ -18,7 +22,7 @@ components, **not a WebView**.
 > [native API](docs/native-api.md) and
 > [syntax decisions](docs/syntax.md). CI builds a universal APK
 > (`armeabi-v7a` + `arm64-v8a`) and publishes it in the
-> `components-v0.2.0` release.
+> `components-v0.3.0` release.
 
 ## Concept
 

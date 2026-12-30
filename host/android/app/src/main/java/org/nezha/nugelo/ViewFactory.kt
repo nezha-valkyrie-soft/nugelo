@@ -51,7 +51,14 @@ object ViewFactory {
                 "Progress" ->
                     ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal)
                 "Spinner" -> ProgressBar(activity)
-                else -> TextView(activity).apply { text = "Unknown component: $type" }
+                "Tabs" -> TabHostLayout(activity, bottom = false, props = props)
+                "BottomNav" -> TabHostLayout(activity, bottom = true, props = props)
+                "Tab" -> NavigationViews.createTab(activity, props)
+                else ->
+                    InputViews.create(activity, type, props)
+                        ?: OverlayViews.create(activity, type, props)
+                        ?: MediaViews.create(activity, type, props)
+                        ?: TextView(activity).apply { text = "Unknown component: $type" }
             }
         if (type == "Divider" && !props.has("height")) {
             view.layoutParams =
@@ -65,6 +72,31 @@ object ViewFactory {
             if (props.has("text")) view.text = props.string("text")
         }
         StyleApplier.apply(view, props)
+        if (type == "Badge" || type == "Avatar" || type == "Icon") {
+            val params = view.layoutParams
+            if (!props.has("width")) params.width = ViewGroup.LayoutParams.WRAP_CONTENT
+            if (!props.has("height")) {
+                params.height =
+                    if (type == "Icon") {
+                        activity.dp(props.double("size", 24.0))
+                    } else {
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    }
+            }
+            if (type == "Icon" && !props.has("width")) {
+                params.width = activity.dp(props.double("size", 24.0))
+            }
+            if (type == "Avatar") {
+                val size = activity.dp(props.double("size", 44.0))
+                params.width = size
+                params.height = size
+            }
+            view.layoutParams = params
+        }
+        if (type == "Sheet" || type == "Dialog") {
+            view.visibility = View.GONE
+            view.layoutParams = ViewGroup.LayoutParams(0, 0)
+        }
         if (type == "SafeArea") applySafeArea(view)
         return view
     }

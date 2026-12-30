@@ -11,6 +11,14 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.AdapterView
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.GridView
+import android.widget.ListView
+import android.widget.RadioButton
+import android.widget.SeekBar
+import android.widget.Spinner
 import android.widget.Switch
 import android.widget.Toast
 
@@ -27,6 +35,8 @@ class HostBridge(
     private val views = mutableMapOf<Int, View>()
     private val propsById = mutableMapOf<Int, Props>()
     private var nextId = 1
+    private val callbacks = mutableMapOf<String, Int>()
+    private val radioGroups = mutableMapOf<String, MutableList<RadioButton>>()
 
     fun toast(message: String) {
         Toast.makeText(activity, message, Toast.LENGTH_SHORT).show()
@@ -55,6 +65,18 @@ class HostBridge(
     ) {
         val parent = views[parentId] as? ViewGroup ?: return
         val child = views[childId] ?: return
+        if (parent is TabHostLayout) {
+            val childProps = propsById[childId]
+            if (child.tag == "Tab") {
+                val name = childProps?.string("name") ?: ""
+                parent.addTab(name, child) {
+                    callbacks["$childId:select"]?.let { NugeloEngine.dispatch(it, name) }
+                }
+            } else {
+                parent.addPage(childProps?.string("_tabPage") ?: "", child)
+            }
+            return
+        }
         val target =
             if (parent is ScrollView) {
                 (parent.getChildAt(0) as? LinearLayout) ?: LinearLayout(activity).apply {
@@ -91,7 +113,15 @@ class HostBridge(
         val view = views[id] ?: return
         val props = Props.parse(propsJson)
         propsById[id] = props
+        val type = view.tag as? String ?: ""
+        if ((type == "Sheet" || type == "Dialog") && props.bool("visible")) {
+            OverlayViews.show(activity, type, view, props) {
+                callbacks["$id:dismiss"]?.let { NugeloEngine.dispatch(it, "") }
+            }
+            return
+        }
         StyleApplier.apply(view, props)
+        InputViews.applyProps(view, type, props)
         if (view is Switch && props.has("checked")) view.isChecked = props.bool("checked")
     }
 
@@ -101,7 +131,103 @@ class HostBridge(
         callbackId: Int,
     ) {
         val view = views[viewId] ?: return
+        callbacks["$viewId:$event"] = callbackId
+        val props = propsById[viewId]
         when {
+            event == "select" && view.tag == "Menu" ->
+                view.setOnClickListener {
+                    OverlayViews.showMenu(activity, view, props ?: Props.parse("{}")) { item ->
+                        NugeloEngine.dispatch(callbackId, item)
+                    }
+                }
+            event == "tap" && view.tag == "Menu" ->
+                view.setOnClickListener {
+                    OverlayViews.showMenu(activity, view, props ?: Props.parse("{}")) { item ->
+                        callbacks["$viewId:select"]?.let { NugeloEngine.dispatch(it, item) }
+                    }
+                }
+            event == "change" && view.tag == "DatePicker" && view is Button ->
+                view.setOnClickListener {
+                    val now = java.util.Calendar.getInstance()
+                    android.app.DatePickerDialog(
+                        activity,
+                        { _, year, month, day ->
+                            val value = "%04d-%02d-%02d".format(year, month + 1, day)
+                            view.text = value
+                            NugeloEngine.dispatch(callbackId, value)
+                        },
+                        now.get(java.util.Calendar.YEAR),
+                        now.get(java.util.Calendar.MONTH),
+                        now.get(java.util.Calendar.DAY_OF_MONTH),
+                    ).show()
+                }
+            event == "change" && view is CheckBox ->
+                view.setOnCheckedChangeListener { _, checked ->
+                    NugeloEngine.dispatch(callbackId, checked.toString())
+                }
+            event == "change" && view is RadioButton -> {
+                val group = props?.string("group", "default") ?: "default"
+                radioGroups.getOrPut(group) { mutableListOf() }.add(view)
+                view.setOnCheckedChangeListener { _, checked ->
+                    if (checked) {
+                        radioGroups[group]?.forEach { if (it !== view) it.isChecked = false }
+                        NugeloEngine.dispatch(callbackId, props?.string("value", view.text.toString()) ?: "")
+                    }
+                }
+            }
+            event == "change" && view is SeekBar ->
+                view.setOnSeekBarChangeListener(
+                    object : SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(
+                            seekBar: SeekBar?,
+                            progress: Int,
+                            fromUser: Boolean,
+                        ) {
+                            if (fromUser) NugeloEngine.dispatch(callbackId, progress.toString())
+                        }
+
+                        override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
+                        override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+                    },
+                )
+            event == "change" && view is Spinner -> {
+                var first = true
+                view.onItemSelectedListener =
+                    object : AdapterView.OnItemSelectedListener {
+                        override fun onItemSelected(
+                            parent: AdapterView<*>?,
+                            selected: View?,
+                            position: Int,
+                            id: Long,
+                        ) {
+                            if (first) {
+                                first = false
+                                return
+                            }
+                            NugeloEngine.dispatch(
+                                callbackId,
+                                parent?.getItemAtPosition(position)?.toString() ?: "",
+                            )
+                        }
+
+                        override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+                    }
+            }
+            event == "select" && view is ListView ->
+                view.setOnItemClickListener { parent, _, position, _ ->
+                    NugeloEngine.dispatch(
+                        callbackId,
+                        parent.getItemAtPosition(position)?.toString() ?: "",
+                    )
+                }
+            event == "select" && view is GridView ->
+                view.setOnItemClickListener { parent, _, position, _ ->
+                    NugeloEngine.dispatch(
+                        callbackId,
+                        parent.getItemAtPosition(position)?.toString() ?: "",
+                    )
+                }
             event == "tap" || event == "click" ->
                 view.setOnClickListener { NugeloEngine.dispatch(callbackId, "") }
             event == "change" && view is Switch ->

@@ -31,13 +31,24 @@ object StyleApplier {
             }
             view.background = drawable
         }
+        if (props.has("opacity")) view.alpha = props.double("opacity", 1.0).toFloat()
+        if (props.has("visible")) {
+            view.visibility = if (props.bool("visible", true)) View.VISIBLE else View.GONE
+        }
         if (view is TextView) {
             props.color("color")?.let { view.setTextColor(it) }
             if (props.has("fontSize")) view.textSize = props.double("fontSize").toFloat()
             if (props.string("fontWeight") == "bold") {
                 view.setTypeface(view.typeface, android.graphics.Typeface.BOLD)
             }
-            if (props.has("text") && view !is EditText) view.text = props.string("text")
+            if (props.has("text") && view !is EditText && view.tag != "RichText") {
+                view.text = props.string("text")
+            }
+            when (props.string("textAlign")) {
+                "center" -> view.gravity = android.view.Gravity.CENTER
+                "end", "right" -> view.gravity = android.view.Gravity.END
+                "start", "left" -> view.gravity = android.view.Gravity.START
+            }
         }
         if (view is EditText) {
             if (props.has("hint")) view.hint = props.string("hint")

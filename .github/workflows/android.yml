@@ -92,12 +92,16 @@ jobs:
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: components-v0.2.0
-          name: Nugelo components v0.2.0 (step 2)
+          tag_name: components-v0.3.0
+          name: Nugelo components v0.3.0 (full component set)
           body: |
-            Step 2 core components: Page, Stack, Grid, Scroll, Absolute,
-            SafeArea, Label, Button, TextField, Switch, Image, Card,
-            Divider, Progress, Spinner, Toast — real native views from JS,
+            Full component set: Page, Stack, Grid, Scroll, Absolute,
+            SafeArea, Label, RichText, Button, TextField, TextArea, Switch,
+            Checkbox, Radio, Slider, Picker, DatePicker, Image, Icon, Badge,
+            Avatar, Card, Divider, Progress, Spinner, List, GridList, Tabs,
+            BottomNav, Header, Sheet, Dialog, Menu, Video, Audio, Map
+            (honest placeholder, live maps need an API key), WebView, Canvas,
+            Toast — real native views from JS,
             plus wrapped native APIs (sensors, storage, clipboard, vibrate,
             device, battery, network, notifications, location, camera,
             gallery, bluetooth, NFC, biometric, contacts, audio).

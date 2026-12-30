@@ -2,7 +2,9 @@
 
 Decided with Dadan on 2026-12-30. Core components (step 2) come
 first; these decisions guide the JSX/state/router steps that follow.
-Nothing on this page is implemented yet unless it says so.
+BottomNav/Tab and basic theme tokens are implemented in v0.3.0
+(function-call form; JSX compiles to the same calls later). Widget
+is not implemented yet.
 
 ## Widget
 

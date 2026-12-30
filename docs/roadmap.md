@@ -1,7 +1,7 @@
 # Nugelo roadmap
 
-Status: step 2 core components + wrapped native APIs written (v0.2.0).
-Physical-device verification comes next.
+Status: full component set written (v0.3.0). v0.2.0 verified on a
+physical Infinix (counter, input, switch, card, progress).
 
 ## Step 1 — JS runtime + bridge
 
@@ -26,10 +26,13 @@ Physical-device verification comes next.
   biometric availability, audio beep, battery, contacts, device info,
   plus an `android.*` static-method reflection escape hatch. See
   [native-api.md](native-api.md) for what is implemented vs planned.
-- Later: remaining components (RichText, TextArea, Checkbox, Radio,
-  Slider, Picker, DatePicker, Icon, Badge, Avatar, List, GridList,
-  Tabs, BottomNav, Header, Sheet, Dialog, Menu, Video, Audio, Map,
-  WebView, Canvas), CSS classes, full `android.*` object graph.
+- Done (v0.3.0): remaining components RichText, TextArea, Checkbox,
+  Radio, Slider, Picker, DatePicker, Icon, Badge, Avatar, List,
+  GridList, Tabs, BottomNav, Header, Sheet, Dialog, Menu, Video,
+  Audio, Map (honest placeholder; live maps need a provider API key),
+  WebView, Canvas, plus basic theme tokens (`createTheme`/`setTheme`,
+  `"$primary"` style values). See [components.md](components.md).
+- Later: CSS classes, full `android.*` object graph, live map provider.
 
 ## Step 3 — Reactive state + JSX compiler
 
